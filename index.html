@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>David M. Perchuk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,700;0,900;1,300;1,700&family=Outfit:wght@200;300;400;500;600;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<canvas id="cherry-canvas" aria-hidden="true"></canvas>
+<div class="page-reflect" aria-hidden="true"></div>
+
+<!-- PERCH·AI -->
+<button class="perch-fab" id="perchFab" aria-label="Open PerchAI" data-cursor="Ask PerchAI">
+  <span class="pf-glow"></span>
+  <span class="pf-face"><span class="pf-blob"></span></span>
+</button>
+<div class="perch-panel" id="perchPanel" role="dialog" aria-label="PerchAI assistant">
+  <div class="perch-head">
+    <div class="perch-id">
+      <span class="perch-mini"><span class="pm-glow"></span><span class="pm-core"></span></span>
+      <div><div class="perch-title">PerchAI</div><div class="perch-sub">Intelligence &middot; Live</div></div>
+    </div>
+    <button class="perch-x" id="perchClose" aria-label="Close" data-cursor="Close">&times;</button>
+  </div>
+  <div class="perch-scroll" id="perchScroll">
+    <div class="perch-welcome" id="perchWelcome">
+      <div class="perch-greet">Hi, I&rsquo;m <em>PerchAI</em>.</div>
+      <p class="perch-blurb">David&rsquo;s in-portfolio intelligence. Ask me about his work across L&rsquo;Or&eacute;al, HumanX, and the U.S. Department of State &mdash; or anything in the wider world.</p>
+      <div class="perch-chips">
+        <button class="perch-chip" data-cursor="Ask">What does David do at L&rsquo;Or&eacute;al?</button>
+        <button class="perch-chip" data-cursor="Ask">Tell me about StateOS</button>
+        <button class="perch-chip" data-cursor="Ask">What is HumanX?</button>
+        <button class="perch-chip" data-cursor="Ask">Explain governmental design</button>
+      </div>
+    </div>
+  </div>
+  <div class="perch-foot">
+    <form class="perch-form" id="perchForm">
+      <textarea class="perch-input" id="perchInput" rows="1" placeholder="Ask PerchAI anything&hellip;" data-cursor="Type"></textarea>
+      <button type="button" class="perch-mic" id="perchMic" aria-label="Dictate" data-cursor="Dictate">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.6a2.1 2.1 0 0 0-2.1 2.1v4a2.1 2.1 0 1 0 4.2 0v-4A2.1 2.1 0 0 0 8 1.6z" fill="currentColor"/><path d="M3.4 7.3v.4a4.6 4.6 0 0 0 9.2 0v-.4M8 12.3v2.1M5.7 14.4h4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>
+      </button>
+      <button type="submit" class="perch-send" id="perchSend" aria-label="Send" data-cursor="Send">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 13V3M8 3L4 7M8 3l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <div class="perch-foot-note">PerchAI can make mistakes &middot; Built into the portfolio</div>
+  </div>
+  <!-- dictation overlay -->
+  <div class="perch-dictate" id="perchDictate" aria-hidden="true">
+    <div class="pd-aura"></div>
+    <button class="pd-cancel" id="perchDictateCancel" aria-label="Cancel" data-cursor="Cancel">&times;</button>
+    <div class="pd-stage">
+      <div class="pd-orb"><span class="pd-orb-glow"></span><span class="pd-orb-core"></span></div>
+      <div class="pd-wave" id="perchWave" aria-hidden="true"></div>
+      <div class="pd-transcript" id="perchTranscript"><span class="pd-placeholder">Listening&hellip;</span></div>
+      <div class="pd-hint" id="perchDictateHint">Speak now &middot; tap done when finished</div>
+    </div>
+    <button class="pd-done" id="perchDictateDone" data-cursor="Done">Done</button>
+  </div>
+</div>
+<!-- Apple Music player — RULES -->
+<div class="am-player" id="amPlayer" aria-hidden="true">
+  <div class="am-head" id="amHead" data-cursor="Drag">
+    <span class="am-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="am-title">Now Playing &middot; <em>RULES</em></span>
+    <button class="am-close" id="amClose" aria-label="Close player" onclick="toggleSound()" data-cursor="Close">&times;</button>
+  </div>
+  <div class="am-embed" id="amEmbed"><div id="ytMount"></div></div>
+  <div class="am-tracks" id="amTracks">
+    <button class="am-trk on" data-track="0" data-cursor="Play"><span class="at-n">01</span>RULES</button>
+    <button class="am-trk" data-track="1" data-cursor="Play"><span class="at-n">02</span>ANOTR</button>
+  </div>
+  <div class="am-vol">
+    <span class="am-vol-ico"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2.5L4.8 5.2H2.5v5.6h2.3L8 13.5V2.5z" fill="currentColor"/><path d="M11 6c.7.6.7 3.4 0 4M12.7 4.3c1.6 1.4 1.6 6 0 7.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+    <div class="am-track" id="amKnob" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" tabindex="0" data-cursor="Volume"><span class="am-track-rail"><span class="am-track-fill"></span></span><span class="am-track-knob"></span></div>
+    <span class="am-vol-val" id="amVolVal">80</span>
+  </div>
+  <div class="am-note"><a href="https://www.youtube.com/watch?v=fFOlR5XCcHk" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px solid rgba(150,150,170,.4);padding-bottom:1px" data-cursor="YouTube">Open on YouTube &#8599;</a></div>
+</div>
+<!-- DJ set visualizer -->
+<div class="dj-deck" id="djDeck" aria-hidden="true" data-cursor="Drag the deck">
+  <span class="dj-deck-glow"></span>
+  <div class="dj-row">
+    <div class="dj-turn"><div class="dj-vinyl"><span class="dj-label"><img loading="lazy" decoding="async" class="dj-cover" src="https://img.youtube.com/vi/fFOlR5XCcHk/hqdefault.jpg" alt="" referrerpolicy="no-referrer"></span></div></div>
+    <div class="dj-mixer">
+      <div class="dj-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="dj-pp" id="djPP" aria-label="Pause" data-cursor="Pause / Play">
+        <svg class="pp-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg class="pp-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+      </button>
+    </div>
+    <div class="dj-turn"><div class="dj-vinyl dj-vinyl2"><span class="dj-label"><img loading="lazy" decoding="async" class="dj-cover" src="https://img.youtube.com/vi/LIB7WW3zDGo/hqdefault.jpg" alt="" referrerpolicy="no-referrer"></span></div></div>
+  </div>
+  <div class="dj-track" id="djTrack">Now Spinning &middot; <b>RULES</b></div>
+</div>
+<div class="cur" id="cur"></div>
+<div class="curArrow" id="curR">
+  <svg viewBox="0 0 28 34" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="34">
+    <defs>
+      <linearGradient id="curGlass" x1="4" y1="3" x2="17" y2="30" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgba(200,224,255,0.34)"/>
+        <stop offset="0.5" stop-color="rgba(255,255,255,0.16)"/>
+        <stop offset="1" stop-color="rgba(255,216,176,0.28)"/>
+      </linearGradient>
+    </defs>
+    <!-- Arrow body — liquid glass fill -->
+    <path d="M4 3 L25 15 L17 18.5 L11.5 30 Z"
+      fill="url(#curGlass)"
+      stroke="rgba(255,255,255,0.82)"
+      stroke-width="1.2"
+      stroke-linejoin="round"/>
+    <!-- Top edge specular highlight -->
+    <path d="M4 3 L25 15"
+      stroke="rgba(255,255,255,0.98)"
+      stroke-width="1.6"
+      stroke-linecap="round"/>
+    <!-- prismatic caustic glint -->
+    <path d="M9 9 L20 15"
+      stroke="rgba(120,180,255,0.7)"
+      stroke-width="0.9"
+      stroke-linecap="round"/>
+    <!-- Inner body sheen -->
+    <path d="M7 7 L19 13 L14 15.5 Z"
+      fill="rgba(255,255,255,0.08)"/>
+  </svg>
+</div>
+<div class="curLabel" id="curLabel"></div>
+<div class="liquid-field" aria-hidden="true">
+  <div class="liquid-orb o1"></div>
+  <div class="liquid-orb o2"></div>
+  <div class="liquid-orb o3"></div>
+  <div class="liquid-orb o4"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-in">
+    <a href="#" class="nav-logo" style="display:flex;align-items:center;gap:10px;">
+    <img loading="lazy" decoding="async" src="./assets/img-01.jpg" alt="DP Logo" style="height:32px;width:32px;object-fit:contain;border-radius:6px;filter:drop-shadow(0 2px 6px rgba(0,80,200,.35));">
+    <span>David M. Perchuk</span>
+  </a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#government">Government</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+      <div class="nav-utility">
+        <div class="nav-clock" aria-label="Current time in Eastern Time">
+          <span class="nav-clock-face" aria-hidden="true">
+            <span class="nav-clock-hand hour" id="navClockHour"></span>
+            <span class="nav-clock-hand minute" id="navClockMinute"></span>
+            <span class="hub"></span>
+          </span>
+          <span class="nav-clock-copy">
+            <span class="nav-clock-time" id="navClockTime">--:--</span>
+            <span class="nav-clock-label" id="navClockLabel">EST</span>
+          </span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark" onclick="toggleTheme()">
+          <svg class="tgl-icon tgl-bright" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="3.6" fill="currentColor"/>
+            <line x1="10" y1="2" x2="10" y2="4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="10" y1="15.4" x2="10" y2="18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="2" y1="10" x2="4.6" y2="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="15.4" y1="10" x2="18" y2="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="4.1" y1="4.1" x2="5.9" y2="5.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="14.1" y1="14.1" x2="15.9" y2="15.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="15.9" y1="4.1" x2="14.1" y2="5.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="5.9" y1="14.1" x2="4.1" y2="15.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="tgl-icon tgl-moon-i" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16.8 12A7.5 7.5 0 018 3.2 7.5 7.5 0 1016.8 12z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button class="cherry-toggle" id="cherryToggle" aria-label="Toggle cherry blossom" onclick="toggleCherry()" data-cursor="Cherry">🌸</button>
+        <button class="cherry-toggle snd-toggle" id="sndToggle" aria-label="Play music — RULES" onclick="toggleSound()" data-cursor="Music">
+          <svg class="snd-note" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17V6.2l9-1.9V15" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.4" cy="17.2" r="2.7" fill="#fff"/><circle cx="15.4" cy="15.2" r="2.7" fill="#fff"/></svg>
+          <span class="snd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <a href="https://www.linkedin.com/in/david-m-perchuk-5979a528b/" target="_blank" rel="noopener" class="nav-cta" data-cursor="Connect">Connect &rarr;</a>
+        <!-- hamburger — mobile only -->
+        <button class="nav-ham" id="navHam" aria-label="Open menu" onclick="toggleDrawer()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+  </div>
+</nav>
+
+<!-- MOBILE DRAWER -->
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-bg" onclick="toggleDrawer()"></div>
+  <div class="nav-drawer-panel">
+    <a href="#work"    class="drawer-link" onclick="toggleDrawer()">Work</a>
+    <a href="#gallery" class="drawer-link" onclick="toggleDrawer()">Gallery</a>
+    <a href="#government" class="drawer-link" onclick="toggleDrawer()">Government</a>
+    <a href="#about"   class="drawer-link" onclick="toggleDrawer()"><em>About</em></a>
+    <div class="drawer-divider"></div>
+    <a href="https://www.linkedin.com/in/david-m-perchuk-5979a528b/" target="_blank" rel="noopener" class="drawer-cta" onclick="toggleDrawer()">Connect on LinkedIn &rarr;</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-sun" aria-hidden="true"><span class="halo"></span><span class="sun"></span><span class="hsun-line"></span></div>
+  <div class="hero-reflect" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag"><span class="chip">Washington, DC &middot; Portfolio 2026</span></div>
+      <h1 class="hero-name">David<br><em>Perchuk</em></h1>
+      <p class="hero-desc">Product designer &amp; marketer crafting at the intersection of hardware, AI, and the human experience — drawn to details others overlook, and the stories objects tell without words.<br><span class="hero-attr">&ldquo;People will sense care.&rdquo; &mdash; Jony Ive</span></p>
+      <div class="hero-actions">
+        <a href="#work" class="btn-solid" data-cursor="View Work">View Work</a>
+        <a href="#about" class="btn-ghost g1" data-cursor="About">About Me</a>
+      </div>
+    </div>
+    <div class="hero-cards">
+      <a href="https://www.loreal.com/en/usa/" target="_blank" rel="noopener" class="hcard g2 hcard-link" style="border-color:rgba(255,180,40,.28);box-shadow:0 24px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,200,60,.18)"><div class="hc-lbl" style="color:rgba(255,195,60,.72)">Currently &middot; L&rsquo;Or&eacute;al Groupe USA</div><div class="hc-val">PPD Brand Activations Ops, Events &amp; Experiences Intern</div><div class="hc-sub">Professional Products Division</div></a>
+      <a href="https://www.humanx.co" target="_blank" rel="noopener" class="hcard g2 hcard-link"><div class="hc-lbl">Currently</div><div class="hc-val">HumanX &mdash; Manager, Special Projects &amp; Pavilion <span style="opacity:.6">(Part-Time)</span></div></a>
+      <a href="https://www.state.gov/" target="_blank" rel="noopener" class="hcard g2 hcard-link" style="border-color:rgba(40,74,160,.3);box-shadow:0 24px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(90,130,230,.18)"><div class="hc-lbl" style="color:rgba(90,130,230,.82)">Fellowship</div><div class="hc-val">CEGL &times; U.S. Dept. of State</div></a>
+      <div class="hcard g2"><div class="hc-lbl">Locations</div><div class="hc-val">Princeton &middot; Hudson Yards, NYC &middot; DC &middot; SF</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<section class="mq-wrap">
+  <div class="mq-glass">
+    <p class="mq-lbl">Collaborations &amp; Experience</p>
+    <div class="mq-inner">
+    <div class="mq-track">
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-02.webp" alt="L'Oréal"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-03.webp" alt="L'Oréal Professional Products"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-04.webp" alt="HumanX"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-05.webp" alt="Center for Emerging Global Leaders"></div>
+      <div class="mq-item mq-seal"><img loading="lazy" decoding="async" class="seal-keep" src="./assets/img-06.webp" alt="U.S. Department of State"></div>
+      <div class="mq-item mq-tall"><img loading="lazy" decoding="async" src="./assets/img-07.webp" alt="IDSA GW"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-08.webp" alt="GWU"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-09.webp" alt="L'Oréal Academy"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-02.webp" alt="L'Oréal"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-03.webp" alt="L'Oréal Professional Products"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-04.webp" alt="HumanX"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-05.webp" alt="Center for Emerging Global Leaders"></div>
+      <div class="mq-item mq-seal"><img loading="lazy" decoding="async" class="seal-keep" src="./assets/img-06.webp" alt="U.S. Department of State"></div>
+      <div class="mq-item mq-tall"><img loading="lazy" decoding="async" src="./assets/img-07.webp" alt="IDSA GW"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-08.webp" alt="GWU"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-09.webp" alt="L'Oréal Academy"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-02.webp" alt="L'Oréal"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-03.webp" alt="L'Oréal Professional Products"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-04.webp" alt="HumanX"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-05.webp" alt="Center for Emerging Global Leaders"></div>
+      <div class="mq-item mq-seal"><img loading="lazy" decoding="async" class="seal-keep" src="./assets/img-06.webp" alt="U.S. Department of State"></div>
+      <div class="mq-item mq-tall"><img loading="lazy" decoding="async" src="./assets/img-07.webp" alt="IDSA GW"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-08.webp" alt="GWU"></div>
+      <div class="mq-item"><img loading="lazy" decoding="async" src="./assets/img-09.webp" alt="L'Oréal Academy"></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section class="work" id="work">
+  <div class="sec-wrap">
+    <p class="sec-eye reveal">Selected Work</p>
+    <h2 class="sec-title reveal rd1">Product &amp;<br><em>Experience</em></h2>
+    <p class="sec-sub reveal rd2">Hardware, AI, and brand design built for people who carry everything with them.</p>
+    <div class="proj-grid">
+      <div class="proj-row reveal" onclick="jumpSlide(0)"><span class="p-num">01</span>
+        <div><div class="p-client">L&rsquo;Or&eacute;al Groupe &middot; Brandstorm USA Winners &rsquo;25 &middot; Barney J. Smith &amp; Shoki Sakuma</div>
+          <div class="p-name">LooksMax&trade;</div>
+          <p class="p-desc">A 2-in-1 modular skincare device for mobile use. Magnetic cartridge system swaps between lip care and fragrance in seconds. Winner, L&rsquo;Or&eacute;al Brandstorm USA 2026.</p></div>
+        <span class="p-tag">Product Design</span></div><div class="proj-div"></div>
+      <div class="proj-row reveal rd1" onclick="jumpSlide(2)"><span class="p-num">02</span>
+        <div><div class="p-client">L&rsquo;Or&eacute;al Groupe &middot; AI Hardware</div>
+          <div class="p-name">SunMax&trade;</div>
+          <p class="p-desc">Sun-care powered by AI prediction of weather-to-skin application. Camera, temperature sensor, and live UV display.</p></div>
+        <span class="p-tag">AI &middot; Hardware</span></div><div class="proj-div"></div>
+      <div class="proj-row reveal" onclick="jumpSlide(3)"><span class="p-num">03</span>
+        <div><div class="p-client">Concept &middot; Premium Travel &middot; United Airlines</div>
+          <div class="p-name">VANTAGE</div>
+          <p class="p-desc">Skincare mobility system with Precision Magnetic Rings. Spray, Cream, and Lip Balm inserts snap in instantly.</p></div>
+        <span class="p-tag">Brand &middot; System</span></div><div class="proj-div"></div>
+      <div class="proj-row reveal rd1" onclick="jumpSlide(4)"><span class="p-num">04</span>
+        <div><div class="p-client">L&rsquo;Or&eacute;al Luxe &times; YSL Beau&eacute; &middot; Concept</div>
+          <div class="p-name">VUE</div>
+          <p class="p-desc">The 1st ever fragrance-emitting smart glasses. AI mood-sensing in a Wayfarer-inspired form.</p></div>
+        <span class="p-tag">Wearables</span></div><div class="proj-div"></div>
+      <div class="proj-row reveal" onclick="jumpSlide(5)"><span class="p-num">05</span>
+        <div><div class="p-client">Concept &middot; First clip-on wearable for scent</div>
+          <div class="p-name">Aura Clipe</div>
+          <p class="p-desc">Magnetic tile swaps between fragrances. Custom aluminum alloy, HDPT coating. YSL, Armani, and botanical editions.</p></div>
+        <span class="p-tag">Industrial Design</span></div><div class="proj-div"></div>
+      <div class="proj-row reveal rd1" onclick="jumpSlide(6)"><span class="p-num">06</span>
+        <div><div class="p-client">Hospitality &middot; BOND Studio &middot; 242 W 29 St, NY</div>
+          <div class="p-name">SAINT</div>
+          <p class="p-desc">Personal sauna and ice bath designed by BOND. Where Aesop meets Aman. Suite B2, 8:00&ndash;9:30am.</p></div>
+        <span class="p-tag">Hospitality</span></div>
+    </div>
+    <div class="stat-row">
+      <div class="sc g1 reveal"><div class="sc-lbl">Award</div><div class="sc-name">Brandstorm USA &rsquo;25</div>
+        <p class="sc-body">L&rsquo;Or&eacute;al Brandstorm USA National Winners &mdash; LooksMax&trade; with Barney J. Smith &amp; Shoki Sakuma. Washington, DC.</p></div>
+      <div class="sc g1 reveal rd1"><div class="sc-lbl">Conference Role</div><div class="sc-name">HumanX Pavilion</div>
+        <p class="sc-body">Manager, Special Projects &amp; Pavilion (Part-Time). #1 AI Conference. April 6&ndash;9, 2026 &middot; San Francisco.</p>
+        <a href="https://www.humanx.co/" target="_blank" rel="noopener" class="sc-link">humanx.co &rarr;</a></div>
+      <div class="sc g1 reveal rd2"><div class="sc-lbl">Leadership</div><div class="sc-name">IDSA GW</div>
+        <p class="sc-body">Chairman of the Board, Industrial Designers Society of America at The George Washington University.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDSTORM 2025 -->
+<section class="bs" id="brandstorm">
+  <div class="sec-wrap">
+    <p class="sec-eye reveal">L&rsquo;Or&eacute;al Brandstorm USA &middot; 2025</p>
+    <h2 class="sec-title reveal rd1">Where We Started,<br><em>Where We&rsquo;re Going</em></h2>
+    <p class="sec-sub reveal rd2">Team LooksMax &mdash; from a two-in-one idea sketched on loose-leaf to the winners&rsquo; circle at L&rsquo;Or&eacute;al Brandstorm USA.</p>
+
+    <div class="bs-win reveal rd1">
+      <span class="bs-win-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 4h12v3a6 6 0 0 1-12 0V4z" stroke="#1a1206" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 6H4a2 2 0 0 0 2 2.5M18 6h2a2 2 0 0 1-2 2.5" stroke="#1a1206" stroke-width="1.6" stroke-linecap="round"/><path d="M9.5 13.5 9 20h6l-.5-6.5M8 20h8" stroke="#1a1206" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>National Winners</span>
+      <img loading="lazy" decoding="async" src="./assets/img-10.webp" alt="Team LooksMax at L'Oréal Brandstorm USA 2025, standing in front of the L'Oréal Brandstorm screen.">
+      <div class="bs-win-cap">
+        <h3>Team LooksMax wins L&rsquo;Or&eacute;al Brandstorm USA 2025.</h3>
+        <p>Three of us, one idea, and a modular beauty system that took the national stage.</p>
+      </div>
+    </div>
+
+    <div class="bs-jrny-lbl reveal"><span>The Journey</span></div>
+    <div class="bs-journey">
+      <div class="bs-step reveal">
+        <div class="bs-step-img"><img loading="lazy" decoding="async" src="./assets/img-11.webp" alt="Original handwritten napkin sketch of the LooksMax two-in-one PRO Looks concept."></div>
+        <div class="bs-step-txt">
+          <div class="bs-step-num">01 &mdash; The Spark</div>
+          <div class="bs-step-h">A two-in-one, on loose-leaf</div>
+          <p class="bs-step-b">It began as a sketch: a 2-in-1 model breaking down into a fragrance tube, lip balm, and grip &mdash; dimensions, materials, and refillable formulas all worked out by hand.</p>
+        </div>
+      </div>
+      <div class="bs-step reveal rd1">
+        <div class="bs-step-img"><img loading="lazy" decoding="async" src="./assets/img-12.webp" alt="Early grey modular concept render of LooksMax held in hand, labeled with cap, spray nozzle, modular container, indicator light, and grip design."></div>
+        <div class="bs-step-txt">
+          <div class="bs-step-num">02 &mdash; First Form</div>
+          <div class="bs-step-h">The first modular prototype</div>
+          <p class="bs-step-b">The idea took shape: a pocket-sized modular body &mdash; spray nozzle, container, indicator light, and an ergonomic grip that snapped together in the hand.</p>
+        </div>
+      </div>
+      <a href="#looksmax" class="bs-step go reveal rd2" data-cursor="See the product">
+        <div class="bs-step-img"><span class="bs-go-arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div class="bs-step-txt">
+          <div class="bs-step-num">03 &mdash; Where We&rsquo;re Going</div>
+          <div class="bs-step-h">A refined magnetic system</div>
+          <p class="bs-step-b">Today it&rsquo;s a fully modular, magnetic product. See the finished design just below.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- LOOKSMAX MODULAR -->
+<section class="lmx" id="looksmax">
+  <div class="sec-wrap">
+    <p class="sec-eye reveal">L&rsquo;Or&eacute;al Groupe &middot; Product Design</p>
+    <h2 class="sec-title reveal rd1">The Product That<br><em>Changed the Journey</em></h2>
+    <p class="sec-sub reveal rd2">LooksMax &mdash; a fully modular beauty system. One body, every essential, snapped together and carried anywhere.</p>
+    <div class="lmx-stage reveal rd1">
+      <div class="lmx-vis">
+        <span class="lmx-glint"></span>
+        <img loading="lazy" decoding="async" src="./assets/img-13.jpg" alt="LooksMax by L'Oréal — exploded view of the modular product: side clip, magnetic connector ring, ergonomic spray, ergonomic rotation tool, lip balm, and precision base.">
+      </div>
+      <div class="lmx-info">
+        <span class="lmx-brand">LM &middot; LooksMax by L&rsquo;Or&eacute;al</span>
+        <h3 class="lmx-h">Modular <em>by design.</em></h3>
+        <p class="lmx-body">A single magnetic core lets every component snap, stack, and lock into one compact body &mdash; spray, balm, and tool in the space of one. <strong>Pull it apart, rebuild it your way, clip it on, and go.</strong> It reframed the whole product journey: not a fixed object, but a kit the user composes around their own ritual.</p>
+        <div class="lmx-specs">
+          <div class="lmx-spec"><div class="ls-n">6</div><div class="ls-l">Modular Parts</div></div>
+          <div class="lmx-spec"><div class="ls-n">1</div><div class="ls-l">Magnetic Core</div></div>
+          <div class="lmx-spec"><div class="ls-n">360<em>&deg;</em></div><div class="ls-l">Rotation Tool</div></div>
+        </div>
+        <div class="lmx-tag">Customize. Combine. Carry.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEN EXPERT 3-IN-1 -->
+<section class="mx" id="menexpert">
+  <div class="sec-wrap">
+    <p class="sec-eye reveal">L&rsquo;Or&eacute;al Men Expert &middot; Essentials Kit</p>
+    <h2 class="sec-title reveal rd1">Three<br><em>in One.</em></h2>
+    <p class="sec-sub reveal rd2">A pocket clamshell that carries a full routine &mdash; lip balm, fragrance, and skincare &mdash; clipped to a keychain and engineered to spec.</p>
+
+    <div class="mx-hero reveal rd1">
+      <div class="mx-render">
+        <span class="mx-badge">3<em>in 1</em></span>
+        <img loading="lazy" decoding="async" src="./assets/img-14.webp" alt="L'Oréal Men Expert Essentials Kit — open clamshell case holding lip balm, fragrance, and skincare bottles, with an orange keychain tag.">
+      </div>
+      <div class="mx-info">
+        <span class="mx-brand">L&rsquo;Or&eacute;al Men Expert</span>
+        <h3 class="mx-h">One case, <em>a whole routine.</em></h3>
+        <p class="mx-body">An aluminum clamshell with a TPE insert holding three refillable bottles &mdash; snap it open, grab what you need, and clip it back on the go.</p>
+        <div class="mx-kit">
+          <div class="mx-kit-row"><span class="mk-n">01</span><span class="mk-name">Lip Balm</span><span class="mk-d">Lip Expert nourishing balm</span></div>
+          <div class="mx-kit-row"><span class="mk-n">02</span><span class="mk-name">Fragrance</span><span class="mk-d">Fine-mist atomizer</span></div>
+          <div class="mx-kit-row"><span class="mk-n">03</span><span class="mk-name">Skincare</span><span class="mk-d">Daily care formula</span></div>
+        </div>
+        <div class="mx-specs">
+          <div class="mx-spec"><div class="ms-v">106&times;82&times;32</div><div class="ms-l">Dimensions (mm)</div></div>
+          <div class="mx-spec"><div class="ms-v">Aluminum</div><div class="ms-l">Case &amp; Base</div></div>
+          <div class="mx-spec"><div class="ms-v">3&times;</div><div class="ms-l">PET / PP Bottles</div></div>
+          <div class="mx-spec"><div class="ms-v">Keychain</div><div class="ms-l">Zinc Alloy Tag</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-sheet reveal rd1">
+      <div class="mx-sheet-bar"><b>Drawing</b> &middot; CAD Overview</div>
+      <img loading="lazy" decoding="async" src="./assets/img-15.webp" alt="L'Oréal Men Expert Essentials Kit CAD overview — top, front, side, section, and exploded views with a parts list and dimensions.">
+      <div class="mx-sheet-foot">
+        <span><b>Project:</b> L&rsquo;Or&eacute;al Men Expert &mdash; Essentials Kit</span>
+        <span><b>Scale</b> 1:1</span>
+        <span><b>Units</b> MM</span>
+        <span><b>Sheet</b> 1 of 1</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AIRABLE -->
+<section class="air" id="airable">
+  <div class="sec-wrap">
+    <p class="sec-eye reveal">Climate Design &middot; airable</p>
+    <h2 class="sec-title reveal rd1">Reinventing<br><em>the Air We Live In.</em></h2>
+    <p class="sec-sub reveal rd2">airable &mdash; a ground-up rethink of AC, HVAC, and home climate, designed to vanish into the ceiling and breathe with the room.</p>
+
+    <a href="https://dpproducts-pro.github.io/airableacproducts/" target="_blank" rel="noopener" class="air-site reveal rd1" data-cursor="airable site">Visit the airable website
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H9M17 7v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+
+    <div class="air-web reveal rd1">
+      <div class="air-web-bar"><span class="awb-dot"></span><span class="awb-dot"></span><span class="awb-dot"></span><div class="air-web-url">dpproducts-pro.github.io/airableacproducts</div><a href="https://dpproducts-pro.github.io/airableacproducts/" target="_blank" rel="noopener" class="air-web-open" data-cursor="Open">Open &#8599;</a></div>
+      <iframe src="https://dpproducts-pro.github.io/airableacproducts/" title="airable website — front page" loading="lazy"></iframe>
+    </div>
+
+    <div class="air-hero reveal rd1">
+      <div class="air-info">
+        <span class="air-wordmark"><span class="aw-a">A</span><span class="aw-t">airable</span></span>
+        <h3 class="air-h">Climate that <em>disappears.</em></h3>
+        <p class="air-body">A slim, recessed vent that replaces the bulky grille &mdash; quiet, even airflow that reads as architecture, not equipment. Explore the full product line on the airable website above.</p>
+      </div>
+      <div class="air-feats">
+        <div class="air-feat"><div class="af-v">Flush</div><div class="af-l">Ceiling-Set</div></div>
+        <div class="air-feat"><div class="af-v">Quiet</div><div class="af-l">Even Airflow</div></div>
+        <div class="air-feat"><div class="af-v">4</div><div class="af-l">Design Iterations</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="sec-wrap">
+    <p class="sec-eye reveal">Project Gallery</p>
+    <h2 class="sec-title reveal rd1" style="margin-bottom:36px;">The<br><em>Work</em></h2>
+    <div class="sw-outer">
+      <div class="sw-track" id="sTrack">
+
+        <!-- S1 LooksMax hero — zoomed out with contain -->
+        <div class="slide">
+          <div class="sl-vis">
+            <div class="sl-bg contain" style="background-image:url('./assets/img-16.webp');background-position:center 30%;"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">L&rsquo;Or&eacute;al Groupe &middot; 2026</span><div class="sl-big">Looks<br>Max&trade;</div></div></div>
+          <div class="sl-info"><span class="sl-num">01 / 08 &mdash; Product Design</span>
+            <h3 class="sl-h">LooksMax&trade;<br><em>The Hero</em></h3>
+            <p class="sl-sub">Brandstorm USA Winners &rsquo;25 &middot; Washington DC &middot; Smith &amp; Sakuma</p>
+            <p class="sl-body">2-in-1 modular skincare device. Custom matte enclosure with magnetic link &mdash; instantly swapped with lip care or fragrance cartridge. LM by L&rsquo;Or&eacute;al.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Client</div><div class="sf-v">L&rsquo;Or&eacute;al Groupe</div></div>
+              <div><div class="sf-l">Award</div><div class="sf-v">Brandstorm USA &rsquo;25</div></div>
+              <div><div class="sf-l">Team</div><div class="sf-v">Smith &middot; Sakuma</div></div>
+              <div><div class="sf-l">Made In</div><div class="sf-v">Washington, DC</div></div>
+            </div></div></div>
+
+        <!-- S2 LooksMax 4-grid -->
+        <div class="slide">
+          <div class="sl-vis"><div class="sl-mosaic m4">
+              <img loading="lazy" decoding="async" src="./assets/img-17.webp" alt="diagram"><img loading="lazy" decoding="async" src="./assets/img-18.webp" alt="exploded">
+              <img loading="lazy" decoding="async" src="./assets/img-19.webp" alt="kit"><img loading="lazy" decoding="async" src="./assets/img-20.webp" alt="pod"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">Engineering &middot; System</span><div class="sl-big">Modular<br>Build</div></div></div>
+          <div class="sl-info"><span class="sl-num">02 / 08 &mdash; Engineering</span>
+            <h3 class="sl-h">LooksMax&trade;<br><em>Full System</em></h3>
+            <p class="sl-sub">16-Part Assembly &middot; Exploded View &middot; Men Expert Refill</p>
+            <p class="sl-body">Cross-section diagram (16 parts), exploded modular view, Men Expert Refill packs, and the full Skin Pod ecosystem with 4 colorways.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Assembly</div><div class="sf-v">16-Part</div></div>
+              <div><div class="sf-l">Cartridges</div><div class="sf-v">Lip Balm &middot; Fragrance</div></div>
+              <div><div class="sf-l">Colorways</div><div class="sf-v">4 Variants</div></div>
+              <div><div class="sf-l">Brand</div><div class="sf-v">Men Expert</div></div>
+            </div></div></div>
+
+        <!-- S3 SunMax -->
+        <div class="slide">
+          <div class="sl-vis"><div class="sl-mosaic m2">
+              <img loading="lazy" decoding="async" src="./assets/img-21.webp" alt="SunMax"><img loading="lazy" decoding="async" src="./assets/img-22.webp" alt="SunMax hand"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">AI &middot; Sun-Care</span><div class="sl-big">Sun<br>Max&trade;</div></div></div>
+          <div class="sl-info"><span class="sl-num">03 / 08 &mdash; AI Hardware</span>
+            <h3 class="sl-h">SunMax&trade;<br><em>Intelligent Sun-Care</em></h3>
+            <p class="sl-sub">AI prediction of weather-to-skin &middot; L&rsquo;Or&eacute;al</p>
+            <p class="sl-body">Balm cap, Camera, live display: UV 72, weather, &ldquo;HEALTHY SKIN&rdquo; status bar, Clip, Temperature Sensor. AI reads weather + skin camera to recommend SPF timing.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Sensors</div><div class="sf-v">Camera &middot; Temp</div></div>
+              <div><div class="sf-l">AI Layer</div><div class="sf-v">Weather-to-Skin</div></div>
+              <div><div class="sf-l">Display</div><div class="sf-v">UV &middot; Skin Status</div></div>
+              <div><div class="sf-l">Category</div><div class="sf-v">L&rsquo;Or&eacute;al Sun-Care</div></div>
+            </div></div></div>
+
+        <!-- S4 Vantage -->
+        <div class="slide">
+          <div class="sl-vis"><div class="sl-mosaic m2">
+              <img loading="lazy" decoding="async" src="./assets/img-23.webp" alt="blueprint"><img loading="lazy" decoding="async" src="./assets/img-24.webp" alt="Vantage"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">Premium Travel &middot; United</span><div class="sl-big dk">VAN<br>TAGE</div></div></div>
+          <div class="sl-info"><span class="sl-num">04 / 08 &mdash; Brand &middot; System</span>
+            <h3 class="sl-h">VANTAGE<br><em>Skincare Mobility</em></h3>
+            <p class="sl-sub">Precision Magnetic Insert System &middot; United Airlines</p>
+            <p class="sl-body">Blueprint + hero. Core + 3 inserts: Spray, Cream, Lip Balm. Magnetic Interface Rings. Positioned aboard United Airlines business class.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Inserts</div><div class="sf-v">3-Type Modular</div></div>
+              <div><div class="sf-l">Mechanism</div><div class="sf-v">Magnetic Rings</div></div>
+              <div><div class="sf-l">Channel</div><div class="sf-v">United Airlines</div></div>
+              <div><div class="sf-l">Assets</div><div class="sf-v">Blueprint &middot; 3D &middot; Pkg</div></div>
+            </div></div></div>
+
+        <!-- S5 VUE -->
+        <div class="slide">
+          <div class="sl-vis"><div class="sl-mosaic m2">
+              <img loading="lazy" decoding="async" src="./assets/img-25.webp" alt="VUE"><img loading="lazy" decoding="async" src="./assets/img-26.png" alt="VUE logo"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">L&rsquo;Or&eacute;al Luxe &times; YSL</span><div class="sl-big">VUE</div></div></div>
+          <div class="sl-info"><span class="sl-num">05 / 08 &mdash; Wearables</span>
+            <h3 class="sl-h">VUE<br><em>Fragrance Smart Glasses</em></h3>
+            <p class="sl-sub">1st Intelligent Fragrance glasses &middot; AI &middot; Eau de Vue</p>
+            <p class="sl-body">Exploded Wayfarer frame: sand, black, clear. Fragrance micro-dosing in temple arms. AI mood-sensing. L&rsquo;Or&eacute;al Luxe / VUE / Eau de Vue &times; YSL.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Type</div><div class="sf-v">AI Smart Wearable</div></div>
+              <div><div class="sf-l">Collab</div><div class="sf-v">YSL Beau&eacute;</div></div>
+              <div><div class="sf-l">Brand</div><div class="sf-v">L&rsquo;Or&eacute;al Luxe</div></div>
+              <div><div class="sf-l">Line</div><div class="sf-v">Eau de Vue</div></div>
+            </div></div></div>
+
+        <!-- S6 Aura Clipe -->
+        <div class="slide">
+          <div class="sl-vis"><div class="sl-bg" style="background-image:url('./assets/img-27.webp');"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">First Clip-On Wearable for Scent</span><div class="sl-big">Aura<br>Clipe</div></div></div>
+          <div class="sl-info"><span class="sl-num">06 / 08 &mdash; Industrial Design</span>
+            <h3 class="sl-h">Aura Clipe<br><em>Wearable Fragrance</em></h3>
+            <p class="sl-sub">YSL &middot; Giorgio Armani &middot; Botanical &mdash; Three Editions</p>
+            <p class="sl-body">Spray fragrance onto the magnetic tile, or swap in a pre-sprayed version. Custom aluminum alloy + HDPT. Micro-magnets prevent residue. World&rsquo;s first clip-on scent wearable.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Material</div><div class="sf-v">Aluminum &middot; HDPT</div></div>
+              <div><div class="sf-l">System</div><div class="sf-v">Magnetic Tile Swap</div></div>
+              <div><div class="sf-l">Editions</div><div class="sf-v">YSL &middot; Armani &middot; Botanical</div></div>
+              <div><div class="sf-l">Type</div><div class="sf-v">First Clip-On Scent</div></div>
+            </div></div></div>
+
+        <!-- S7 SAINT brand -->
+        <div class="slide">
+          <div class="sl-vis"><div class="sl-mosaic m2">
+              <img loading="lazy" decoding="async" src="./assets/img-28.png" alt="SAINT"><img loading="lazy" decoding="async" src="./assets/img-29.webp" alt="SAINT UI"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">BOND Studio</span><div class="sl-big">SAINT</div></div></div>
+          <div class="sl-info"><span class="sl-num">07 / 08 &mdash; Hospitality</span>
+            <h3 class="sl-h">SAINT<br><em>Brand &amp; Interface</em></h3>
+            <p class="sl-sub">SAINT 01&ndash;04 &middot; Sauna &amp; Ice Bath &middot; 242 W 29 St, NY</p>
+            <p class="sl-body">Wordmark + session UI: Suite B2, 8:00&ndash;9:30am, Time left 55m. App and brand create a seamless, quietly luxurious experience from arrival.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Studio</div><div class="sf-v">BOND</div></div>
+              <div><div class="sf-l">App</div><div class="sf-v">Session &middot; Messaging</div></div>
+              <div><div class="sf-l">Suite</div><div class="sf-v">B2 &middot; 8:00&ndash;9:30am</div></div>
+              <div><div class="sf-l">Location</div><div class="sf-v">242 W 29 St, NY</div></div>
+            </div></div></div>
+
+        <!-- S8 SAINT interior -->
+        <div class="slide">
+          <div class="sl-vis"><div class="sl-mosaic m2">
+              <img loading="lazy" decoding="async" src="./assets/img-30.webp" alt="SAINT interior"><img loading="lazy" decoding="async" src="./assets/img-31.webp" alt="SAINT atmosphere"></div>
+            <div class="sl-ov"><span class="chip chip-dk" style="margin-bottom:12px;">Interior &middot; Atmosphere</span><div class="sl-big">SAINT<br><span style="font-size:.58em;opacity:.68;">The Space</span></div></div></div>
+          <div class="sl-info"><span class="sl-num">08 / 08 &mdash; Experience</span>
+            <h3 class="sl-h">SAINT<br><em>The Experience</em></h3>
+            <p class="sl-sub">Where Aesop meets Aman &mdash; the perfect experience</p>
+            <p class="sl-body">Cedar cladding, precision stone slab, ambient annotation circles. B&amp;W atmospheric with butterfly motif &mdash; SAINT 01&ndash;04, Designed by BOND.</p>
+            <div class="sl-facts">
+              <div><div class="sf-l">Aesthetic</div><div class="sf-v">Aesop &times; Aman</div></div>
+              <div><div class="sf-l">Materials</div><div class="sf-v">Cedar &middot; Stone</div></div>
+              <div><div class="sf-l">Suites</div><div class="sf-v">SAINT 01&ndash;04</div></div>
+              <div><div class="sf-l">Motif</div><div class="sf-v">Butterfly Brand</div></div>
+            </div></div></div>
+
+      </div>
+    </div>
+    <div class="sw-ctrls">
+      <button class="sw-btn" id="pBtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="1.5"><path d="M9 2L4 7L9 12"/></svg></button>
+      <button class="sw-btn" id="nBtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="1.5"><path d="M5 2L10 7L5 12"/></svg></button>
+      <div class="sw-dots" id="sDots">
+        <div class="sdot on"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+        <div class="sdot"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+      </div>
+      <span class="sw-prog" id="sProg">01 / 08</span>
+      <div class="sw-hint">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Swipe
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="sec-wrap">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal">
+        <div class="photo-frame"></div>
+        <img loading="lazy" decoding="async" src="./assets/img-32.webp" alt="David M. Perchuk" class="about-photo">
+      </div>
+      <div class="reveal rd1">
+        <p class="about-eye">About</p>
+        <h2 class="about-h">Hi, I&rsquo;m<br><em>David.</em></h2>
+        <div class="about-body">
+          <p>I&rsquo;m David, a product designer and marketer drawn to simplicity and the quiet moment a thing just <em>makes sense</em> in your hand. I work where design and marketing meet, across beauty, AI, and government.</p>
+          <p>Today I&rsquo;m a Brand Activations Ops, Events &amp; Experiences Intern at <em>L&rsquo;Or&eacute;al Groupe USA</em>, inside the Professional Products Division. I help bring professional brands to life through activations and live events, from early planning to the moments that make a brand land.</p>
+          <p>Alongside that, I run Special Projects and the Agentic AI Pavilion at HumanX, and I&rsquo;m increasingly drawn to <em>governmental design</em>: the space between citizen and government, and making systems work without a hitch. Living in DC has shown me how much the government quietly innovates.</p>
+          <p>The goal is never decoration. It&rsquo;s the quiet certainty that something was made specifically for you.</p>
+        </div>
+        <div class="about-tags">
+          <span class="atag">Product Design</span><span class="atag">Brand Strategy</span>
+          <span class="atag">Governmental Design</span><span class="atag">UX Research</span>
+          <span class="atag">AI &middot; Hardware</span><span class="atag">Marketing</span>
+          <span class="atag">Princeton, NJ</span><span class="atag">Hudson Yards, NYC</span>
+          <span class="atag">Washington, DC</span><span class="atag">San Francisco, CA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section class="phil" id="philosophy">
+  <div class="sec-sun" aria-hidden="true"></div>
+  <div class="phil-in2">
+    <div class="phil-head reveal">
+      <span class="phil-kicker">Design Philosophy &mdash; 01</span>
+      <h2 class="phil-statement">Clarity is the <em>whole</em> job.</h2>
+      <p class="phil-lead">I don&rsquo;t believe design is something you add. It&rsquo;s what&rsquo;s left after you remove everything standing between a person and what they came to do &mdash; until the right thing to do next is simply obvious.</p>
+    </div>
+    <div class="phil-tenets">
+      <div class="ptenet reveal">
+        <span class="pt-num">01</span>
+        <h3 class="pt-h">Subtract first</h3>
+        <p class="pt-b">Every element earns its place or it leaves. The hardest, most valuable decisions are about what <em>not</em> to build.</p>
+      </div>
+      <div class="ptenet reveal rd1">
+        <span class="pt-num">02</span>
+        <h3 class="pt-h">No manual required</h3>
+        <p class="pt-b">If it has to be explained, it isn&rsquo;t finished. Understanding should arrive a beat before instruction ever does.</p>
+      </div>
+      <div class="ptenet reveal rd2">
+        <span class="pt-num">03</span>
+        <h3 class="pt-h">Then disappear</h3>
+        <p class="pt-b">The best work goes unnoticed &mdash; it answers the moment you reach for it, then gets out of the way the instant its job is done.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HUMANX -->
+<div class="sec-wrap">
+  <section class="hx">
+    <div class="hx-grid">
+      <div class="reveal">
+        <p class="hx-lbl">Special Projects &amp; Pavilion &middot; San Francisco &middot; 2026</p>
+        <h2 class="hx-t">HUMAN<em>[x]</em></h2>
+        <p class="hx-sub">The four days the AI industry plans its whole year around.</p>
+        <p class="hx-body">When every major name in AI lands under one roof, someone has to make the chaos feel effortless. For Special Projects and the Agentic AI Pavilion, that someone was me.</p>
+        <p class="hx-body" style="margin-top:14px;">I shaped the Pavilion &mdash; the floor where agentic AI stopped being a slide and started <em>doing things</em> in front of people &mdash; and ran the connective tissue around it: speaker coordination, live operations, and a LinkedIn feed people actually stopped to read. Built alongside Barney Smith and Shoki Sakuma.</p>
+        <a href="https://www.humanx.co/" target="_blank" rel="noopener" class="hx-link">humanx.co &rarr;</a>
+      </div>
+      <div class="reveal rd1">
+        <img loading="lazy" decoding="async" src="./assets/img-33.webp" alt="HumanX" style="width:100%;border-radius:var(--r20);display:block;margin-bottom:12px;">
+        <div class="g3" style="padding:28px 30px 30px;">
+          <p style="font-family:var(--mono);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,241,236,.4);margin-bottom:6px;">What I owned</p>
+          <div style="display:grid;">
+            <div style="display:flex;align-items:baseline;gap:13px;padding:13px 0;border-top:1px solid rgba(244,241,236,.1);"><span style="font-family:var(--mono);font-size:9px;color:rgba(244,241,236,.34);">01</span><span style="font-family:var(--ui);font-size:14px;font-weight:300;color:rgba(244,241,236,.86);">Agentic AI Pavilion &mdash; concept &amp; build</span></div>
+            <div style="display:flex;align-items:baseline;gap:13px;padding:13px 0;border-top:1px solid rgba(244,241,236,.1);"><span style="font-family:var(--mono);font-size:9px;color:rgba(244,241,236,.34);">02</span><span style="font-family:var(--ui);font-size:14px;font-weight:300;color:rgba(244,241,236,.86);">Speaker coordination &amp; run-of-show</span></div>
+            <div style="display:flex;align-items:baseline;gap:13px;padding:13px 0;border-top:1px solid rgba(244,241,236,.1);"><span style="font-family:var(--mono);font-size:9px;color:rgba(244,241,236,.34);">03</span><span style="font-family:var(--ui);font-size:14px;font-weight:300;color:rgba(244,241,236,.86);">Live, on-the-ground operations</span></div>
+            <div style="display:flex;align-items:baseline;gap:13px;padding:13px 0;border-top:1px solid rgba(244,241,236,.1);"><span style="font-family:var(--mono);font-size:9px;color:rgba(244,241,236,.34);">04</span><span style="font-family:var(--ui);font-size:14px;font-weight:300;color:rgba(244,241,236,.86);">A LinkedIn feed people stopped to read</span></div>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(244,241,236,.1);font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:rgba(244,241,236,.42);">April 6&ndash;9, 2026 &nbsp;&middot;&nbsp; San Francisco &nbsp;&middot;&nbsp; <a href="https://www.humanx.co/" target="_blank" rel="noopener" style="color:rgba(244,241,236,.62);text-decoration:none;border-bottom:1px solid rgba(244,241,236,.2);padding-bottom:1px;">humanx.co &#8599;</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- GOVERNMENTAL DESIGN -->
+<section class="gov" id="government">
+  <div class="sec-wrap">
+    <p class="sec-eye reveal">Governmental Design</p>
+    <h2 class="sec-title reveal rd1">Design for the<br><em>Public Good</em></h2>
+    <p class="sec-sub reveal rd2">The space between citizen and government &mdash; making local and international systems matter, without a hitch.</p>
+
+    <div class="gov-feature reveal rd1">
+      <div class="gov-vis">
+        <div class="gov-browser">
+          <div class="gb-bar"><span class="gb-dot"></span><span class="gb-dot"></span><span class="gb-dot"></span><div class="gb-url">stateos.state.gov / global-intelligence</div></div>
+          <div class="gb-body">
+            <img loading="lazy" decoding="async" class="gb-seal" src="./assets/img-06.webp" alt="">
+            <div class="gb-wordmark">State<span>OS</span></div>
+            <div class="gb-tag">Global Government Intelligence System</div>
+            <div class="gb-rows">
+              <div class="gb-row"><b>Tax Processing</b><span class="gb-pill ok">Processed</span></div>
+              <div class="gb-row"><b>Passport Renewals</b><span class="gb-pill pend">In Review</span></div>
+              <div class="gb-row"><b>Visa Updates</b><span class="gb-pill upd">Synced</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="gov-info">
+        <p class="gov-eye">UX Research &middot; Live Prototype</p>
+        <h3 class="gov-h">StateOS</h3>
+        <p class="gov-role">Global Government Intelligence System</p>
+        <p class="gov-body">A user-experience research project: a CRM concept that streamlines tax processing, passport renewals, and visa updates for U.S. embassies worldwide &mdash; designed around both the officer behind the desk and the citizen on the other side of it.</p>
+        <div class="gov-facts">
+          <div><div class="gf-l">Role</div><div class="gf-v">UX Research</div></div>
+          <div><div class="gf-l">Focus</div><div class="gf-v">Citizen &times; Gov</div></div>
+          <div><div class="gf-l">Status</div><div class="gf-v">Live Prototype</div></div>
+        </div>
+        <a href="https://revise-moon-90417277.figma.site" target="_blank" rel="noopener" class="gov-cta" data-cursor="Open StateOS">View StateOS &rarr;</a>
+      </div>
+    </div>
+
+    <p class="gov-creds-lbl reveal">Fellowship &amp; Service</p>
+    <div class="gov-creds">
+      <a href="https://www.global-leaders.org/" target="_blank" rel="noopener" class="gov-cred reveal" data-cursor="Visit CEGL">
+        <img loading="lazy" decoding="async" class="gov-cred-logo" src="./assets/img-34.png" alt="Center for Emerging Global Leaders">
+        <div>
+          <div class="gc-h">Fellow &mdash; Center for Emerging Global Leaders</div>
+          <p class="gc-b">A governmental design &amp; leadership fellowship under Director Danny Stoian &mdash; working at the intersection of policy, diplomacy, and design for the public good.</p>
+        </div>
+      </a>
+      <a href="https://www.state.gov/" target="_blank" rel="noopener" class="gov-cred reveal rd1" data-cursor="state.gov">
+        <img loading="lazy" decoding="async" class="gov-cred-logo seal" src="./assets/img-06.webp" alt="U.S. Department of State">
+        <div>
+          <div class="gc-h">U.S. Department of State</div>
+          <p class="gc-b">Collaborating with the team at the Diplomatic Security Service (DSS) and the U.S. Department of State on citizen-facing systems and experience.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- APPLE INSPIRATION -->
+<section class="apple-inspo" id="inspiration">
+  <div class="apple-bg" style="background-image:url('./assets/img-35.webp')"></div>
+  <div class="apple-overlay"></div>
+  <div class="sec-wrap apple-content">
+    <div class="reveal">
+      <p class="sec-eye" style="color:rgba(244,241,236,.5);">What Moves Me</p>
+      <h2 class="apple-title reveal rd1">An Ode to<br><em>Apple.</em></h2>
+    </div>
+    <div class="apple-body-grid reveal rd2">
+      <div class="apple-text">
+        <p class="apple-p">There is a company that taught the world what design could be. Not ornament. Not style. But a kind of moral precision — the insistence that every object a human being touches deserves to be considered deeply.</p>
+        <p class="apple-p">Apple Park is architecture as philosophy. A ring of glass and steel set inside eleven thousand trees, where the building itself dissolves at the edges. It was Jony Ive's final argument: that beauty and function are not a trade-off. They are the same thing.</p>
+        <p class="apple-p">That idea lives in everything I make. The quiet certainty that someone thought about you — really thought — before you ever held the thing in your hand. That is the standard I carry.</p>
+        <div class="apple-chips">
+          <span class="chip chip-dk">Jony Ive</span>
+          <span class="chip chip-dk">LoveFrom</span>
+          <span class="chip chip-dk">Apple Park</span>
+          <span class="chip chip-dk">Liquid Glass</span>
+          <span class="chip chip-dk">Precision</span>
+        </div>
+      </div>
+      <div class="apple-quote-col">
+        <blockquote class="apple-q">&ldquo;Design is not just what it looks like. Design is how it <em>works.</em>&rdquo;</blockquote>
+        <span class="apple-attr">Steve Jobs &mdash; founder, Apple</span>
+        <div class="apple-stat-pair">
+          <div class="apple-stat">
+            <div class="apple-stat-n">175</div>
+            <div class="apple-stat-l">Acres, Apple Park</div>
+          </div>
+          <div class="apple-stat">
+            <div class="apple-stat-n">2.8M</div>
+            <div class="apple-stat-l">Sq ft of glass</div>
+          </div>
+          <div class="apple-stat">
+            <div class="apple-stat-n">9,000+</div>
+            <div class="apple-stat-l">Trees planted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="sec-sun" aria-hidden="true"></div>
+  <span class="ct-eye reveal">Let&rsquo;s build something worth caring about</span>
+  <h2 class="ct-title reveal rd1">Let&rsquo;s<br><em>Connect</em></h2>
+  <div class="ct-btns reveal rd2">
+    <a href="https://www.linkedin.com/in/david-m-perchuk-5979a528b/" target="_blank" rel="noopener" class="ct-btn g2">
+      LinkedIn &mdash; David M. Perchuk
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3"/></svg>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-glass">
+    <div class="ft-sig"><strong>David</strong> M. Perchuk</div>
+    <div class="ft-meta">
+      <span class="ft-meta-item">&copy; 2026</span>
+      <div class="ft-dot"></div>
+      <span class="ft-meta-item">Princeton &middot; Hudson Yards, NYC &middot; SF &middot; DC</span>
+      <div class="ft-dot"></div>
+      <span class="ft-meta-item">Product Design &middot; AI &middot; Brand</span>
+    </div>
+  </div>
+</footer>
+
+<script src="./script.js" defer></script>
+</body>
+</html>
